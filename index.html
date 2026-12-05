@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+<title>みんなの学園 入学証</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yusei+Magic&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style id="css">
+/* Layout: 上にインスタID検索と入学証、下は左に校舎（学年=階、組=教室）、右に教室の座席図、その下にクラブ。生徒会はタブ。黒板の世界で単一テーマ。 */
+:root {
+  --board: #1f3b2f;
+  --board-2: #26473a;
+  --frame: #8a5a34;
+  --chalk: #f4f1e6;
+  --chalk-dim: #b9c7b8;
+  --yellow: #ffe066;
+  --pink: #ff9fb5;
+  --sky: #8fd3ff;
+  --desk: #c98b4e;
+  --ink: #1d2a22;
+  --display: "Yusei Magic", "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+  --body: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yu Gothic", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--board); }
+body {
+  color: var(--chalk); font-family: var(--body); font-size: 15px; line-height: 1.7;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(255,255,255,.06), transparent 60%),
+    radial-gradient(ellipse at 90% 100%, rgba(255,255,255,.04), transparent 50%),
+    var(--board);
+  min-height: 100%;
+}
+.wrap {
+  max-width: 1040px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 36px 56px;
+}
+.top { border-bottom: 3px dashed rgba(244,241,230,.25); padding-bottom: 18px; margin-bottom: 22px; }
+h1 { font-family: var(--display); font-weight: 400; font-size: clamp(38px, 7vw, 62px); line-height: 1.15; margin: 0 0 6px; letter-spacing: .04em; text-wrap: balance; }
+h1 small { font-size: .45em; color: var(--yellow); margin-left: .4em; }
+h2 { font-family: var(--display); font-weight: 400; font-size: 24px; margin: 0 0 10px; }
+.lead { color: var(--chalk-dim); margin: 0; max-width: 60ch; }
+.stats { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 12px; color: var(--chalk-dim); font-size: 14px; }
+.stats b { font-family: var(--display); color: var(--yellow); font-size: 22px; font-weight: 400; margin-inline: 3px; font-variant-numeric: tabular-nums; }
+
+/* タブ */
+.tabs { display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; }
+.tab { font: inherit; font-weight: 900; font-size: 16px; color: var(--chalk); background: transparent; border: 2px solid rgba(244,241,230,.35); border-radius: 999px; padding: 8px 20px; cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--chalk); color: var(--ink); border-color: var(--chalk); }
+
+/* 検索 */
+.search { display: flex; gap: 10px; max-width: 560px; margin-bottom: 14px; }
+.search .field { position: relative; flex: 1; min-width: 0; }
+.search .field span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--chalk-dim); font-weight: 900; }
+input[type=text], input[type=number], input[type=date], select, textarea {
+  width: 100%; font: inherit; font-size: 16px; color: var(--chalk);
+  background: rgba(0,0,0,.22); border: 2px solid rgba(244,241,230,.3); border-radius: 12px; padding: 10px 14px;
+}
+.search input { padding-left: 34px; font-size: 17px; }
+select option { background: var(--board-2); color: var(--chalk); }
+textarea { min-height: 90px; resize: vertical; line-height: 1.6; }
+input::placeholder, textarea::placeholder { color: #8fa595; }
+.go {
+  font: inherit; font-weight: 900; font-size: 17px; white-space: nowrap;
+  background: var(--pink); color: var(--ink); border: 0; border-radius: 14px; padding: 10px 22px; cursor: pointer;
+  box-shadow: 0 4px 0 #c76a82;
+}
+.go:active { transform: translateY(3px); box-shadow: 0 1px 0 #c76a82; }
+.go:disabled { opacity: .5; cursor: default; }
+.sub { font: inherit; font-size: 14px; font-weight: 700; color: var(--chalk-dim); background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 4px; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+.howto { border: 2px dashed rgba(244,241,230,.3); border-radius: 16px; padding: 14px 18px; color: var(--chalk-dim); margin-bottom: 22px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.howto strong { color: var(--chalk); display: block; margin-bottom: 2px; }
+.miss { background: var(--board-2); border-radius: 16px; padding: 14px 18px; margin-bottom: 14px; }
+.miss b { color: var(--yellow); }
+
+/* 入学証 */
+.card { background: #fdfbf3; color: var(--ink); border-radius: 16px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 120px; box-shadow: 0 10px 26px rgba(0,0,0,.3); max-width: 560px; margin-bottom: 24px; }
+.card.teacher .stub { background: var(--sky); }
+.card .main { padding: 16px 18px; min-width: 0; }
+.card .head { font-size: 11px; letter-spacing: .2em; color: #6f7d73; font-weight: 900; }
+.card .name { font-family: var(--display); font-size: 28px; line-height: 1.25; overflow-wrap: anywhere; margin: 2px 0 8px; }
+.card dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin: 0; font-size: 14px; }
+.card dt { color: #6f7d73; }
+.card dd { margin: 0; font-weight: 900; overflow-wrap: anywhere; }
+.card .stub { background: var(--yellow); border-left: 3px dashed rgba(29,42,34,.35); display: grid; align-content: center; justify-items: center; text-align: center; padding: 12px 6px; }
+.card .stub .k { font-size: 11px; font-weight: 900; letter-spacing: .1em; }
+.card .stub .seat { font-family: var(--display); font-size: 40px; line-height: 1; margin: 4px 0; }
+.card .stub .no { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* 校舎と教室 */
+.grid { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 26px; align-items: start; }
+@media (max-width: 820px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.school { background: #e9dcc4; color: var(--ink); border-radius: 14px 14px 6px 6px; padding: 14px 12px 0; }
+.roof { text-align: center; font-family: var(--display); font-size: 18px; margin-bottom: 8px; }
+.roof .clock { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff; border: 3px solid var(--frame); font-size: 11px; margin-right: 8px; vertical-align: middle; font-family: var(--body); font-weight: 900; }
+.floor { display: grid; grid-template-columns: 34px repeat(4, minmax(0, 1fr)); gap: 6px; align-items: center; margin-bottom: 6px; }
+.floor .f { font-weight: 900; font-size: 12px; text-align: right; color: #6b5a44; }
+.room { font: inherit; font-size: 12px; font-weight: 700; color: #3b4a55; line-height: 1.25; background: #bfe3f5; border: 2px solid #8bb6cc; border-radius: 6px; padding: 4px 0; cursor: pointer; text-align: center; }
+.room small { display: block; font-size: 10px; color: #5b7383; font-variant-numeric: tabular-nums; }
+.room:hover { background: #d9f0fb; }
+.room.on { background: var(--yellow); border-color: #e0a800; color: var(--ink); box-shadow: 0 0 0 3px rgba(255,224,102,.5), 0 0 18px rgba(255,224,102,.9); }
+.room.on small { color: #5a4a00; }
+.ground { margin: 8px -12px 0; height: 22px; background: #9c7a4f; border-radius: 0 0 6px 6px; position: relative; }
+.ground::before { content: "げんかん"; position: absolute; left: 50%; top: -18px; transform: translateX(-50%); background: #6b4a2b; color: #fff; font-size: 10px; padding: 2px 10px; border-radius: 6px 6px 0 0; }
+.hint { color: var(--chalk-dim); font-size: 13px; margin: 8px 0 0; }
+.class-wrap { display: grid; gap: 14px; min-width: 0; }
+.classroom { background: #d8c3a0; border: 6px solid var(--frame); border-radius: 12px; padding: 12px; }
+#room { display: block; width: 100%; height: auto; aspect-ratio: 560 / 400; max-width: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--chalk-dim); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.teachers { background: rgba(0,0,0,.2); border-radius: 12px; padding: 10px 14px; font-size: 14px; overflow-wrap: anywhere; }
+.teachers b { color: var(--sky); margin-right: 8px; }
+
+/* クラブ */
+.clubs-sec { margin-top: 34px; }
+.clubs { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.club { background: var(--board-2); border: 2px solid rgba(244,241,230,.18); border-radius: 14px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.club.mine { border-color: var(--yellow); }
+.club h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 20px; overflow-wrap: anywhere; }
+.club .cnt { font-size: 13px; color: var(--chalk-dim); }
+.club .cnt b { color: var(--yellow); font-size: 16px; font-variant-numeric: tabular-nums; }
+.members { display: flex; flex-wrap: wrap; gap: 6px; }
+.members span { background: rgba(0,0,0,.25); border-radius: 999px; padding: 1px 10px; font-size: 13px; overflow-wrap: anywhere; }
+.members span.t { background: var(--sky); color: var(--ink); font-weight: 700; }
+.empty { border: 2px dashed rgba(244,241,230,.3); border-radius: 16px; padding: 18px 20px; color: var(--chalk-dim); }
+.empty strong { color: var(--chalk); display: block; margin-bottom: 4px; }
+
+/* 生徒会 */
+.council-head p { margin: 0 0 18px; color: var(--chalk-dim); max-width: 62ch; }
+.posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.post { background: #fdfbf3; color: var(--ink); border-radius: 16px; padding: 16px 18px; display: grid; gap: 10px; align-content: start; min-width: 0; box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+.post h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 26px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.post h3 small { font-family: var(--body); font-size: 12px; color: #6f7d73; font-weight: 700; }
+.post .none { color: #6f7d73; font-size: 14px; margin: 0; }
+.cand { display: grid; gap: 4px; border-top: 2px dashed #ddd3bd; padding-top: 10px; min-width: 0; }
+.cand.mine { background: #fff6cc; margin-inline: -8px; padding-inline: 8px; border-radius: 8px; }
+.cand .who { font-weight: 900; font-size: 17px; overflow-wrap: anywhere; }
+.cand .who small { font-weight: 500; font-size: 12px; color: #6f7d73; margin-left: 6px; }
+.lead-mark { background: var(--pink); color: var(--ink); font-size: 11px; font-weight: 900; border-radius: 6px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; }
+.cand .pledge { font-size: 14px; color: #3a4a40; overflow-wrap: anywhere; }
+.cand .pledge::before { content: "公約："; color: #6f7d73; }
+.bar { height: 10px; background: #ece4d2; border-radius: 999px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--frame); border-radius: 999px; }
+.cand .votes { font-size: 13px; color: #6f7d73; font-variant-numeric: tabular-nums; }
+.cand .votes b { color: var(--ink); font-size: 16px; }
+.win-mark { background: var(--yellow); color: var(--ink); font-size: 11px; font-weight: 900; border-radius: 6px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; border: 1.5px solid #e0a800; }
+.banner { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; background: var(--board-2); border: 2px solid rgba(244,241,230,.18); border-radius: 16px; padding: 14px 18px; margin-bottom: 22px; }
+.phase { font-weight: 900; font-size: 14px; border-radius: 999px; padding: 4px 14px; background: var(--chalk); color: var(--ink); }
+.phase.entry { background: var(--sky); }
+.phase.vote { background: var(--pink); }
+.phase.result { background: var(--yellow); }
+.steps { display: flex; gap: 6px; font-size: 12px; color: var(--chalk-dim); }
+.steps span { padding: 2px 10px; border-radius: 999px; border: 1.5px solid rgba(244,241,230,.25); }
+.steps span.on { border-color: var(--chalk); color: var(--chalk); font-weight: 700; }
+.count { font-size: 14px; color: var(--chalk-dim); }
+.count b { font-family: var(--display); font-weight: 400; font-size: 26px; color: var(--yellow); margin: 0 4px; font-variant-numeric: tabular-nums; }
+.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 26px; }
+@media (max-width: 640px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.seat-card { background: #fdfbf3; color: var(--ink); border-radius: 14px; padding: 14px 10px; text-align: center; display: grid; gap: 4px; justify-items: center; min-width: 0; }
+.seat-card .badge { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); font-size: 22px; background: #ece4d2; color: #8a7a5c; }
+.seat-card.filled .badge { background: var(--yellow); color: var(--ink); box-shadow: 0 0 0 4px rgba(255,224,102,.35); }
+.seat-card .role { font-size: 12px; font-weight: 900; color: #6f7d73; letter-spacing: .1em; }
+.seat-card .nm { font-weight: 900; font-size: 16px; overflow-wrap: anywhere; }
+.seat-card .st { font-size: 11px; color: #6f7d73; }
+.sec-title { font-family: var(--display); font-weight: 400; font-size: 22px; margin: 0 0 10px; }
+.news { display: grid; gap: 8px; margin-top: 26px; }
+.news .item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; background: rgba(0,0,0,.2); border-radius: 12px; padding: 10px 14px; }
+.news .item time { color: var(--yellow); font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; }
+.news .item span { overflow-wrap: anywhere; }
+.posts .waiting { font-size: 13px; color: #6f7d73; }
+
+/* 管理パネル（持ち主だけ） */
+.admin { margin-top: 40px; background: #172d24; border: 2px solid var(--yellow); border-radius: 18px; padding: 20px; display: grid; gap: 18px; }
+.admin h2 { color: var(--yellow); margin: 0; }
+.admin h3 { margin: 0 0 6px; font-size: 16px; }
+.admin p.note { margin: 0; color: var(--chalk-dim); font-size: 13px; }
+.lbl { font-weight: 900; font-size: 13px; color: var(--yellow); letter-spacing: .06em; display: block; margin-bottom: 4px; }
+.fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 12px; }
+.fgrid .wide { grid-column: 1 / -1; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.pending { font-weight: 900; color: var(--pink); }
+.okmsg { color: var(--sky); font-weight: 700; margin: 0; }
+.err { color: var(--pink); font-weight: 700; margin: 0; white-space: pre-wrap; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 620px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(244,241,230,.15); }
+th { color: var(--chalk-dim); font-weight: 700; font-size: 12px; }
+td.num { font-variant-numeric: tabular-nums; }
+footer { margin-top: 40px; color: #8fa595; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body style="margin:0">
+<template id="tpl">
+<div class="wrap">
+  <div class="top">
+    <h1>みんなの学園<small>入学証</small></h1>
+    <p class="lead">インスタのIDを入れると、あなたのクラスと席がわかります。教室の中であなたの机が光ります。</p>
+    <div class="stats">
+      <span>生徒 <b id="sStu">0</b>人</span>
+      <span>先生の立候補 <b id="sTea">0</b>人</span>
+      <span>クラブ <b id="sClub">0</b>個</span>
+      <span>のこり <b id="sLeft">720</b>席</span>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tabSchool" aria-selected="true" aria-controls="pSchool" type="button">わたしの入学証</button>
+    <button class="tab" role="tab" id="tabCouncil" aria-selected="false" aria-controls="pCouncil" type="button">生徒会</button>
+  </div>
+
+  <div id="pSchool" role="tabpanel" aria-labelledby="tabSchool">
+    <form class="search" id="fFind" autocomplete="off">
+      <label class="field"><span>@</span><input type="text" id="qId" placeholder="インスタのID" aria-label="インスタのID"></label>
+      <button class="go" type="button" id="findBtn">さがす</button>
+    </form>
+    <div id="result"></div>
+    <div class="howto" id="howto"></div>
+
+    <div class="grid">
+      <section>
+        <h2>校舎</h2>
+        <div class="school">
+          <div class="roof"><span class="clock" id="clock">8:30</span>みんなの学園</div>
+          <div id="floors"></div>
+          <div class="ground"></div>
+        </div>
+        <p class="hint">教室をタップすると、その教室の中が見られます。数字はその組の生徒の人数です。</p>
+      </section>
+      <section class="class-wrap">
+        <h2 id="roomTitle">3年2組の教室</h2>
+        <div class="classroom"><canvas id="room" aria-label="教室の座席図。光っている机があなたの席"></canvas></div>
+        <div class="legend">
+          <span><i style="background:var(--yellow)"></i>あなたの席</span>
+          <span><i style="background:var(--desk)"></i>クラスメイトの席</span>
+          <span><i style="background:#e8dcc6;border:1px dashed #9c8a6c"></i>空いている席</span>
+        </div>
+        <div class="teachers" id="teachers"></div>
+      </section>
+    </div>
+
+    <section class="clubs-sec">
+      <h2>クラブ</h2>
+      <div class="clubs" id="clubs"></div>
+    </section>
+  </div>
+
+  <section id="pCouncil" role="tabpanel" aria-labelledby="tabCouncil" hidden>
+    <div class="council-head">
+      <h2>生徒会</h2>
+      <p>会長・副会長・書記・会計を選挙で決めます。立候補や投票のしかたは「わたしの入学証」タブの「参加のしかた」を見てね。</p>
+    </div>
+    <div class="banner" id="banner"></div>
+    <h3 class="sec-title" id="boardTitle">生徒会メンバー</h3>
+    <div class="board" id="board"></div>
+    <h3 class="sec-title">立候補者</h3>
+    <div class="posts" id="posts"></div>
+    <div class="news" id="news"></div>
+  </section>
+
+  
+
+  <footer>プライバシーのため、IDは一部をかくして表示しています。自分の席は、IDをぜんぶ入力すると探せます。データは名簿を更新した日の時点のものです。</footer>
+</div>
+</template>
+<script type="application/json" id="data">{"entries":[{"h":"b99ca5c68f45120eca51","m":"ru•••2","role":"t","g":1,"c":1,"club":"吹奏楽"}],"howto":"参加したい人は、運営者のインスタの投稿に「入りたい学年と組・クラブ」をコメントしてね。例：3年2組 サッカー部\n先生になりたい人は「5年1組 先生」、生徒会に出たい人は「会長 公約」も書いてね。生徒会の投票もコメントで受けつけます。","updated":1796374910370}</script>
+<script>
+(() => {
+  // ---- ページ自身を作りなおすための元データ（描画前に取っておく） ----
+  const SRC_SCRIPT = document.currentScript.textContent;
+  const SRC_STYLE = document.getElementById('css').textContent;
+  const TPL = document.getElementById('tpl');
+  const SRC_TPL = TPL.innerHTML;
+  const SKEL = '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>';
+  const HEAD = '<title>みんなの学園 入学証</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yusei+Magic&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">\n';
+
+  let saved = { entries: [], howto: '', updated: 0 };
+  try { saved = JSON.parse(document.getElementById('data').textContent); } catch (e) {}
+  let state = JSON.parse(JSON.stringify(saved));   // 持ち主が編集中のデータ
+
+  document.body.insertBefore(TPL.content.cloneNode(true), TPL);
+  const $ = id => document.getElementById(id);
+
+  const GRADES = 6, CLASSES = 4, COLS = 6, ROWS = 5, SEATS = COLS * ROWS;
+  const KAKARI = ['', '給食係', '図書係', '生き物係', '黒板係', '保健係', '体育係', '音楽係', '配り係', '学級委員'];
+  const POSTS = [['kaicho', '会長'], ['fuku', '副会長'], ['shoki', '書記'], ['kaikei', '会計']];
+  const POSTNAME = Object.fromEntries(POSTS);
+  const clean = s => String(s || '').replace(/\s+/g, ' ').trim();
+  const normId = s => String(s || '').trim().replace(/^@+/, '').toLowerCase();
+  const validId = s => /^[a-z0-9._]{1,30}$/.test(s);
+  function mask(id) { return id.length <= 3 ? id[0] + '••' : id.slice(0, 2) + '•••' + id.slice(-1); }
+  // SHA-256（ブラウザの暗号機能が使えない場所でも動くように自前で計算）
+  function sha256(bytes) {
+    const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    const l = bytes.length, n = ((l + 9 + 63) >> 6) << 6, m = new Uint8Array(n);
+    m.set(bytes); m[l] = 0x80; const bits = l * 8;
+    m[n - 4] = bits >>> 24; m[n - 3] = (bits >>> 16) & 255; m[n - 2] = (bits >>> 8) & 255; m[n - 1] = bits & 255;
+    const w = new Uint32Array(64), r = (x, s) => (x >>> s) | (x << (32 - s));
+    for (let o = 0; o < n; o += 64) {
+      for (let i = 0; i < 16; i++) w[i] = (m[o + i * 4] << 24) | (m[o + i * 4 + 1] << 16) | (m[o + i * 4 + 2] << 8) | m[o + i * 4 + 3];
+      for (let i = 16; i < 64; i++) { const s0 = r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0; }
+      let [a, b, c, d, e, f, g, h] = H;
+      for (let i = 0; i < 64; i++) {
+        const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+        const t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0; H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+  async function hashId(id) { return sha256(new TextEncoder().encode('manseki-gakuen:' + id)).slice(0, 20); }
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  let found = null;              // 見つかった人のエントリ
+  let view = { g: 3, c: 2 };
+  const E = () => state.entries;
+  const students = (g, c) => E().filter(e => e.role === 's' && e.g === g && e.c === c);
+  const teachers = (g, c) => E().filter(e => e.role === 't' && e.g === g && e.c === c);
+
+  // ---- 検索 ----
+  $('fFind').addEventListener('submit', ev => { ev.preventDefault(); doFind(); });
+  $('findBtn').addEventListener('click', () => doFind());
+  $('qId').addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); doFind(); } });
+  async function doFind() {
+    const id = normId($('qId').value);
+    if (!id) { $('qId').focus(); return; }
+    const h = await hashId(id);
+    found = E().find(e => e.h === h) || null;
+    if (found) { view = { g: found.g, c: found.c }; try { localStorage.setItem('manseki-gakuen-id', id); } catch (e) {} }
+    drawResult(id); renderAll();
+  }
+
+  function drawResult(id) {
+    const box = $('result'); box.innerHTML = '';
+    if (id && !found) {
+      const m = el('div', 'miss'); m.append('@'); m.appendChild(el('b', '', id)); m.append(' さんは、まだ名簿にいません。下の「参加のしかた」を見てね。IDのつづりもたしかめてね。');
+      box.appendChild(m); return;
+    }
+    if (!found) return;
+    const e = found, isT = e.role === 't';
+    const card = el('div', 'card' + (isT ? ' teacher' : ''));
+    const main = el('div', 'main');
+    main.appendChild(el('div', 'head', isT ? 'みんなの学園 先生証' : 'みんなの学園 学生証'));
+    main.appendChild(el('div', 'name', '@' + id + (isT ? ' 先生' : ' さん')));
+    const dl = document.createElement('dl');
+    const add = (k, v) => { dl.appendChild(el('dt', '', k)); dl.appendChild(el('dd', '', v)); };
+    if (isT) {
+      const rivals = teachers(e.g, e.c).length - 1;
+      add('担任の立候補', `${e.g}年${e.c}組`);
+      add('ライバル', rivals > 0 ? `${rivals}人` : 'いない');
+      add('顧問', e.club ? clean(e.club) : 'なし');
+      add('クラスの生徒', `${students(e.g, e.c).length}人`);
+    } else {
+      const col = e.seat % COLS, row = Math.floor(e.seat / COLS);
+      const near = col === COLS - 1 ? '（窓ぎわ！）' : row === 0 ? '（いちばん前）' : row === ROWS - 1 ? '（いちばん後ろ）' : '';
+      const t = teachers(e.g, e.c);
+      add('クラス', `${e.g}年${e.c}組`);
+      add('席', `${row + 1}列目・${col + 1}番目${near}`);
+      if (e.kakari) add('係', e.kakari);
+      add('クラブ', e.club ? clean(e.club) : 'なし');
+      add('担任', t.length ? (t.length === 1 ? t[0].m + ' 先生' : `立候補${t.length}人`) : 'まだいない');
+      if (e.post) add('生徒会', `${POSTNAME[e.post]}に立候補中（${e.votes || 0}票）`);
+    }
+    main.appendChild(dl);
+    const stub = el('div', 'stub');
+    if (isT) { stub.appendChild(el('span', 'k', '担任希望')); stub.appendChild(el('span', 'seat', `${e.g}-${e.c}`)); stub.appendChild(el('span', 'no', '先生')); }
+    else { stub.appendChild(el('span', 'k', '出席番号')); stub.appendChild(el('span', 'seat', String(e.seat + 1))); stub.appendChild(el('span', 'no', 'No.' + (e.g * 1000 + e.c * 100 + e.seat + 1))); }
+    card.appendChild(main); card.appendChild(stub);
+    box.appendChild(card);
+  }
+
+  // ---- 校舎 ----
+  function drawSchool() {
+    const fl = $('floors'); fl.innerHTML = '';
+    for (let g = GRADES; g >= 1; g--) {
+      const row = el('div', 'floor'); row.appendChild(el('span', 'f', g + '年'));
+      for (let c = 1; c <= CLASSES; c++) {
+        const n = students(g, c).length;
+        const b = el('button', 'room'); b.type = 'button';
+        b.append(c + '組'); b.appendChild(el('small', '', `${n}/${SEATS}`));
+        b.setAttribute('aria-label', `${g}年${c}組 生徒${n}人`);
+        if (g === view.g && c === view.c) b.classList.add('on');
+        b.onclick = () => { view = { g, c }; renderAll(); };
+        row.appendChild(b);
+      }
+      fl.appendChild(row);
+    }
+  }
+
+  // ---- 教室の絵 ----
+  const cv = $('room'), ctx = cv.getContext('2d');
+  const W = 560, H = 400;
+  let glow = 0;
+  function seatXY(s) { return { x: 50 + (s % COLS) * 80, y: 150 + Math.floor(s / COLS) * 48 }; }
+  function draw() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), cssW = cv.clientWidth || W, k = cssW / W * dpr;
+    if (cv.width !== Math.round(W * k)) { cv.width = Math.round(W * k); cv.height = Math.round(H * k); }
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    const { g, c } = view;
+    const bySeat = new Map(students(g, c).map(e => [e.seat, e]));
+    const ts = teachers(g, c);
+    ctx.fillStyle = '#d8c3a0'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(120,90,50,.18)'; ctx.lineWidth = 1;
+    for (let y = 0; y < H; y += 20) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    ctx.fillStyle = '#8a5a34'; ctx.beginPath(); ctx.roundRect(90, 8, 380, 70, 6); ctx.fill();
+    ctx.fillStyle = '#1f3b2f'; ctx.fillRect(98, 14, 364, 56);
+    ctx.fillStyle = '#f4f1e6'; ctx.font = '22px "Yusei Magic", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(`${g}年${c}組  ようこそ！`, 280, 40);
+    ctx.font = '12px "Yusei Magic", sans-serif'; ctx.textAlign = 'right';
+    const d = new Date(); ctx.fillText(`${d.getMonth() + 1}月${d.getDate()}日`, 452, 60);
+    ctx.textAlign = 'left'; ctx.fillText(`生徒 ${bySeat.size}人`, 108, 60);
+    ctx.fillStyle = '#9c6a3c'; ctx.beginPath(); ctx.roundRect(230, 90, 100, 30, 4); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '700 11px "Zen Maru Gothic", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(ts.length ? `先生 ${ts.length}人` : '教卓', 280, 105);
+    ts.slice(0, 4).forEach((t, i) => {
+      const x = 280 + (i - (Math.min(ts.length, 4) - 1) / 2) * 26;
+      ctx.fillStyle = t === found ? '#ffe066' : '#8fd3ff'; ctx.beginPath(); ctx.arc(x, 132, 9, 0, 7); ctx.fill();
+    });
+    ctx.fillStyle = '#bfe3f5'; for (let i = 0; i < 4; i++) ctx.fillRect(W - 10, 110 + i * 70, 10, 56);
+    for (let s = 0; s < SEATS; s++) {
+      const { x, y } = seatXY(s);
+      const st = bySeat.get(s), mine = st && st === found;
+      if (mine) { ctx.shadowColor = '#ffe066'; ctx.shadowBlur = 14 + 10 * Math.sin(glow); }
+      ctx.fillStyle = mine ? '#ffe066' : st ? '#c98b4e' : '#e8dcc6';
+      ctx.beginPath(); ctx.roundRect(x, y, 56, 28, 4); ctx.fill(); ctx.shadowBlur = 0;
+      if (!st) { ctx.setLineDash([3, 3]); ctx.strokeStyle = '#9c8a6c'; ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]); }
+      ctx.fillStyle = mine ? '#e0a800' : st ? '#7a5532' : '#cbbc9f';
+      ctx.beginPath(); ctx.roundRect(x + 18, y + 31, 20, 9, 3); ctx.fill();
+      if (st) { ctx.fillStyle = mine ? '#1d2a22' : '#fff'; ctx.font = '700 10px "Zen Maru Gothic", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(st.m, x + 28, y + 15); }
+    }
+  }
+  function loop() { glow += .06; draw(); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(loop); }
+
+  function drawTeachers() {
+    const box = $('teachers'); box.innerHTML = '';
+    const t = teachers(view.g, view.c);
+    box.appendChild(el('b', '', '担任の立候補'));
+    box.append(t.length ? t.map(x => x.m + ' 先生').join('、') : 'まだいません。');
+  }
+
+  function drawClubs() {
+    const box = $('clubs'); box.innerHTML = '';
+    const map = new Map();
+    for (const e of E()) if (e.club) { const k = clean(e.club); if (!map.has(k)) map.set(k, []); map.get(k).push(e); }
+    if (!map.size) { const m = el('div', 'empty'); m.appendChild(el('strong', '', 'まだクラブがありません')); m.append('名簿にクラブが書かれると、ここに出てきます。'); box.appendChild(m); return; }
+    [...map.entries()].sort((a, b) => b[1].length - a[1].length).forEach(([name, mem]) => {
+      const card = el('div', 'club' + (found && clean(found.club) === name ? ' mine' : ''));
+      card.appendChild(el('h3', '', name));
+      const stu = mem.filter(e => e.role === 's'), tea = mem.filter(e => e.role === 't');
+      const cnt = el('div', 'cnt'); cnt.append('部員 '); cnt.appendChild(el('b', '', String(stu.length))); cnt.append(' 人' + (tea.length ? `・顧問 ${tea.length}人` : '')); card.appendChild(cnt);
+      const ms = el('div', 'members');
+      tea.forEach(e => ms.appendChild(el('span', 't', e.m + ' 先生')));
+      stu.forEach(e => ms.appendChild(el('span', '', e.m)));
+      card.appendChild(ms);
+      box.appendChild(card);
+    });
+  }
+
+  const PHASES = { entry: '立候補受付中', vote: '投票中', result: '結果発表' };
+  const council = () => state.council || (state.council = { phase: 'entry', deadline: '', news: [] });
+  function postRows(key) { return E().filter(e => e.role === 's' && e.post === key).sort((a, b) => (b.votes || 0) - (a.votes || 0)); }
+  function leader(rows) { return rows.length && (rows[0].votes || 0) > 0 && (rows.length === 1 || (rows[0].votes || 0) > (rows[1].votes || 0)) ? rows[0] : null; }
+  function daysLeft(dateStr) {
+    if (!dateStr) return null;
+    const [y, mo, d] = dateStr.split('-').map(Number); if (!y) return null;
+    const end = new Date(y, mo - 1, d), now = new Date(); now.setHours(0, 0, 0, 0);
+    return Math.round((end - now) / 86400000);
+  }
+  function drawCouncil() {
+    const cs = council(), phase = PHASES[cs.phase] ? cs.phase : 'entry';
+    // 選挙のようす
+    const bn = $('banner'); bn.innerHTML = '';
+    bn.appendChild(el('span', 'phase ' + phase, PHASES[phase]));
+    const steps = el('div', 'steps');
+    for (const k of Object.keys(PHASES)) steps.appendChild(el('span', k === phase ? 'on' : '', PHASES[k]));
+    bn.appendChild(steps);
+    const left = daysLeft(cs.deadline);
+    if (phase !== 'result' && left != null) {
+      const ct = el('div', 'count');
+      const what = phase === 'entry' ? '立候補のしめきり' : '投票のしめきり';
+      if (left > 0) { ct.append(what + 'まであと'); ct.appendChild(el('b', '', String(left))); ct.append('日'); }
+      else if (left === 0) { ct.append(what + 'は'); ct.appendChild(el('b', '', '今日')); ct.append('！'); }
+      else ct.append(what + 'はすぎました。結果発表をお楽しみに。');
+      bn.appendChild(ct);
+    }
+    // 生徒会メンバー
+    $('boardTitle').textContent = phase === 'result' ? '新しい生徒会メンバー' : (phase === 'vote' ? '生徒会メンバー（いまのトップ）' : '生徒会メンバー');
+    const bd = $('board'); bd.innerHTML = '';
+    for (const [key, label] of POSTS) {
+      const rows = postRows(key), top = phase === 'entry' ? null : leader(rows);
+      const sc = el('div', 'seat-card' + (top ? ' filled' : ''));
+      sc.appendChild(el('div', 'badge', { kaicho: '長', fuku: '副', shoki: '書', kaikei: '計' }[key]));
+      sc.appendChild(el('div', 'role', label));
+      sc.appendChild(el('div', 'nm', top ? top.m : '？'));
+      sc.appendChild(el('div', 'st', top ? (phase === 'result' ? '当選！' : `${top.g}年${top.c}組・${top.votes}票`) : (phase === 'result' && rows.length ? '同じ票数で決まっていません' : phase === 'entry' ? `立候補 ${rows.length}人` : 'まだ決まっていません')));
+      bd.appendChild(sc);
+    }
+    // 立候補者
+    const box = $('posts'); box.innerHTML = '';
+    const showVotes = phase !== 'entry';
+    for (const [key, label] of POSTS) {
+      const card = el('div', 'post');
+      const rows = postRows(key);
+      const total = rows.reduce((t, r) => t + (r.votes || 0), 0);
+      const h = el('h3', '', label); h.appendChild(el('small', '', `立候補 ${rows.length}人` + (showVotes ? `・${total}票` : ''))); card.appendChild(h);
+      if (!rows.length) card.appendChild(el('p', 'none', phase === 'entry' ? 'まだだれも立候補していません。立候補するならいまだよ！' : 'だれも立候補しませんでした。'));
+      const top = showVotes ? leader(rows) : null;
+      for (const r of rows) {
+        const c = el('div', 'cand' + (r === found ? ' mine' : ''));
+        const who = el('div', 'who', r.m); who.appendChild(el('small', '', `${r.g}年${r.c}組`));
+        if (r === top) who.appendChild(el('span', phase === 'result' ? 'win-mark' : 'lead-mark', phase === 'result' ? '当選' : 'トップ'));
+        c.appendChild(who);
+        if (r.pledge) c.appendChild(el('div', 'pledge', clean(r.pledge)));
+        if (showVotes) {
+          const bar = el('div', 'bar'); const fill = document.createElement('i'); fill.style.width = (total ? (r.votes || 0) / total * 100 : 0) + '%'; bar.appendChild(fill); c.appendChild(bar);
+          const v = el('div', 'votes'); v.appendChild(el('b', '', String(r.votes || 0))); v.append(` 票（${total ? Math.round((r.votes || 0) / total * 100) : 0}%）`); c.appendChild(v);
+        }
+        card.appendChild(c);
+      }
+      if (!showVotes && rows.length) card.appendChild(el('div', 'waiting', '投票が始まると、ここに票の数が出ます。'));
+      box.appendChild(card);
+    }
+    // お知らせ
+    drawNews($('news'), false);
+  }
+  function drawNews(box, editable) {
+    box.innerHTML = '';
+    const list = council().news || [];
+    if (!editable) { if (!list.length) return; box.appendChild(el('h3', 'sec-title', '生徒会からのお知らせ')); }
+    [...list].reverse().forEach(n => {
+      const it = el('div', 'item');
+      it.appendChild(el('time', '', n.d)); const sp = el('span', '', clean(n.t)); it.appendChild(sp);
+      if (editable) { const b = el('button', 'sub', '消す'); b.type = 'button'; b.onclick = () => { council().news = list.filter(x => x !== n); setPending(); renderAll(); }; sp.append(' '); sp.appendChild(b); }
+      box.appendChild(it);
+    });
+  }
+
+  function drawStats() {
+    const s = E().filter(e => e.role === 's').length;
+    $('sStu').textContent = s;
+    $('sTea').textContent = E().filter(e => e.role === 't').length;
+    $('sClub').textContent = new Set(E().filter(e => e.club).map(e => clean(e.club))).size;
+    $('sLeft').textContent = GRADES * CLASSES * SEATS - s;
+    const hw = $('howto'); hw.innerHTML = ''; hw.appendChild(el('strong', '', '参加のしかた')); hw.append(state.howto || '運営者に、インスタのIDと入りたい学年・組を伝えてね。');
+  }
+
+  function renderAll() {
+    $('roomTitle').textContent = `${view.g}年${view.c}組の教室`;
+    drawSchool(); drawTeachers(); drawClubs(); drawCouncil(); drawStats(); draw();
+    if (adminOn) drawAdmin();
+  }
+
+  // ---- タブ ----
+  function showTab() {
+    const council = location.hash === '#seitokai';
+    $('pCouncil').hidden = !council; $('pSchool').hidden = council;
+    $('tabCouncil').setAttribute('aria-selected', String(council)); $('tabSchool').setAttribute('aria-selected', String(!council));
+    if (!council) draw();
+  }
+  $('tabSchool').onclick = () => { location.hash = 'nyugaku'; };
+  $('tabCouncil').onclick = () => { location.hash = 'seitokai'; };
+  window.addEventListener('hashchange', showTab);
+
+  let adminOn = false; function drawAdmin() {} function setPending() {}
+
+  // ---- 起動 ----
+  function tick() { const d = new Date(); $('clock').textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; }
+  tick(); setInterval(tick, 30000);
+  window.addEventListener('resize', draw);
+  showTab(); renderAll(); loop();
+  if (document.fonts) document.fonts.ready.then(draw);
+  try { const last = localStorage.getItem('manseki-gakuen-id'); if (last) { $('qId').value = last; doFind(); } } catch (e) {}
+})();
+</script>
+
+</body>
+</html>
